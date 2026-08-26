@@ -1,0 +1,107 @@
+# Visual Studio
+.vs
+.vscode
+.user
+.suo
+.sln.docstates
+.userprefs
+.idea
+
+
+# Build results
+[Dd]ebug
+[Dd]ebugPublic
+[Rr]elease
+[Rr]eleases
+x64
+x86
+[Ww][Ii][Nn]32
+[Aa][Rr][Mm]
+[Aa][Rr][Mm]64
+bld
+[Bb]in
+[Oo]bj
+[Ll]og
+[Ll]ogs
+
+# Visual Studio cacheoptions
+.vs
+.vscode
+
+# NuGet
+.nupkg
+.snupkg
+.nuget
+
+# Rider
+.idea
+.sln.iml
+.swp
+.swo
+
+# Resharper
+.DotSettings.user
+
+# Test results
+TestResults
+.trx
+
+# Local environment
+.env
+.env.local
+.env..local
+
+# Docker
+docker-compose.override.yml
+.dockerignore.local
+
+# Kubernetes  K8s
+k8ssecrets
+k8s.local.yaml
+k8s.local.yml
+k8skustomization.yaml.bak
+.kube
+kubeconfig
+kubeconfig.yml
+
+# Helm
+Chart.lock
+chartscharts
+
+# Generated manifests
+-generated.yaml
+-generated.yml
+
+# Local overrides
+local.settings.json
+appsettings.local.json
+appsettings..local.json
+
+# OS specific
+.DS_Store
+Thumbs.db
+.log
+
+# IDEs and editors
+.sublime-workspace
+.sublime-project
+.swp
+.swo
+~
+.project
+.classpath
+.c9
+.launch
+.settings
+.sublime-workspace
+
+# Temporary files
+.tmp
+.temp
+.bak
+.backup
+~
+
+# Dependencies
+node_modules
+packages
