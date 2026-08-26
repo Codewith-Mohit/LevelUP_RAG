@@ -14,12 +14,15 @@ namespace LevelUP_RAG.Services
         private readonly IChatService _chatService;
         private readonly IContextBuilder _contextBuilder;
 
-        public RagService(IEmbeddingService embeddingService,IQdrantService qdrantService,IChatService chatService, IContextBuilder contextBuilder)
+        private readonly IRerankingService  _rankingService;
+
+        public RagService(IEmbeddingService embeddingService, IQdrantService qdrantService, IChatService chatService, IContextBuilder contextBuilder, IRerankingService rankingService)
         {
             _embeddingService = embeddingService;
             _qdrantService = qdrantService;
             _chatService = chatService;
             _contextBuilder = contextBuilder;
+            _rankingService = rankingService;
         }
 
         public async Task<string> AskAsync( string question, CancellationToken cancellationToken = default)
@@ -31,7 +34,11 @@ namespace LevelUP_RAG.Services
 
             // 2. Search Qdrant
             Console.WriteLine("Searching relevant chunks from vector db...");
-            var searchResults = await _qdrantService.SearchAsync(queryVector, limit: 5, scoreThreshold: 0.5);
+            var candidates = await _qdrantService.SearchAsync(queryVector, limit: 5, scoreThreshold: 0.5, cancellationToken: cancellationToken);
+
+            // 2.1 Rerank search results
+            Console.WriteLine("Reranking search results...");
+            var searchResults = await _rankingService.RerankAsync(question, candidates, topN: 5, cancellationToken);
 
             foreach (var result in searchResults)
             {

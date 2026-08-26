@@ -20,7 +20,8 @@ IEmbeddingService embeddingService = new OllamaEmbeddingService(new HttpClient {
 IQdrantService qdrantService = new QdrantService(new HttpClient { BaseAddress = new Uri("http://localhost:6333") });
 IChatService chatService = new OllamaChatService(new HttpClient { BaseAddress = new Uri("http://localhost:11434") });
 IContextBuilder contextBuilder = new ContextBuilder();
-IRagService ragService = new RagService(embeddingService, qdrantService, chatService, contextBuilder);
+IRerankingService rerankingService = new LlmReranking(chatService);
+IRagService ragService = new RagService(embeddingService, qdrantService, chatService, contextBuilder, rerankingService);
 IChunkingService chunkingService = new ChunkingService(chunkSize: 750, overlap: 75);
 
 await qdrantService.RecreateCollectionAsync(768);
