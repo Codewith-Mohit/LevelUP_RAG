@@ -17,8 +17,13 @@ namespace LevelUP_RAG.Services
 
         Task<List<SearchResult>> SearchAsync(
             float[] queryVector,
-            int limit = 5,
+            int limit = 10,
             double? scoreThreshold = 0.5,
+            SearchFilter? filter = null,
+            CancellationToken cancellationToken = default);
+
+        Task UpsertBatchAsync(
+            IEnumerable<(DocumentChunk Chunk, float[] Vector)> items,
             CancellationToken cancellationToken = default);
     }
 
@@ -86,14 +91,20 @@ namespace LevelUP_RAG.Services
             response.EnsureSuccessStatusCode();
         }
 
-        public async Task<List<SearchResult>> SearchAsync(float[] queryVector, int limit = 3, double? scoreThreshold = 0.5, CancellationToken cancellationToken = default)
+        public async Task<List<SearchResult>> SearchAsync(
+            float[] queryVector,
+            int limit = 10,
+            double? scoreThreshold = 0.5,
+            SearchFilter? filter = null,
+            CancellationToken cancellationToken = default)
         {
             var request = new
             {
                 vector = queryVector,
                 limit,
                 with_payload = true,
-                score_threshold = scoreThreshold
+                score_threshold = scoreThreshold,
+                filter = BuildFilter(filter)
             };
 
             var response = await _httpClient.PostAsJsonAsync($"/collections/{CollectionName}/points/search", request, cancellationToken);
@@ -122,6 +133,133 @@ namespace LevelUP_RAG.Services
                     ChunkIndex = x.Payload.ChunkIndex
                 })
                 .ToList();
+        }
+
+        public async Task UpsertBatchAsync(
+            IEnumerable<(DocumentChunk Chunk, float[] Vector)> items,
+            CancellationToken cancellationToken = default)
+        {
+            var points = items.Select(item => new
+            {
+                id = item.Chunk.ChunkId,
+
+                vector = item.Vector,
+
+                payload = new
+                {
+                    text = item.Chunk.Content,
+                    document_id = item.Chunk.DocumentId,
+                    document_name = item.Chunk.DocumentName,
+                    category = item.Chunk.Category,
+                    topic = item.Chunk.Topic,
+                    source = item.Chunk.Source,
+                    chunk_index = item.Chunk.ChunkIndex,
+                    department = item.Chunk.Department,
+                    language = item.Chunk.Language,
+                    version = item.Chunk.Version
+                }
+            }).ToArray();
+
+            var request = new
+            {
+                points
+            };
+
+            var response =
+                await _httpClient.PutAsJsonAsync(
+                    "/collections/company_documents/points",
+                    request,
+                    cancellationToken);
+
+            response.EnsureSuccessStatusCode();
+        }
+
+        private static object? BuildFilter(SearchFilter? filter)
+        {
+            if (filter == null)
+                return null;
+
+            var conditions = new List<object>();
+
+            if (!string.IsNullOrWhiteSpace(filter.Category))
+            {
+                conditions.Add(new
+                {
+                    key = "category",
+                    match = new
+                    {
+                        value = filter.Category
+                    }
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.Topic))
+            {
+                conditions.Add(new
+                {
+                    key = "topic",
+                    match = new
+                    {
+                        value = filter.Topic
+                    }
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.Department))
+            {
+                conditions.Add(new
+                {
+                    key = "department",
+                    match = new
+                    {
+                        value = filter.Department
+                    }
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.Language))
+            {
+                conditions.Add(new
+                {
+                    key = "language",
+                    match = new
+                    {
+                        value = filter.Language
+                    }
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.Source))
+            {
+                conditions.Add(new
+                {
+                    key = "source",
+                    match = new
+                    {
+                        value = filter.Source
+                    }
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.DocumentId))
+            {
+                conditions.Add(new
+                {
+                    key = "document_id",
+                    match = new
+                    {
+                        value = filter.DocumentId
+                    }
+                });
+            }
+
+            if (conditions.Count == 0)
+                return null;
+
+            return new
+            {
+                must = conditions
+            };
         }
     }
 }
